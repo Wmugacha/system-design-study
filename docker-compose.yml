@@ -1,0 +1,52 @@
+# Deploy:      docker compose up -d --build
+# Run tests:   docker compose run --rm test
+# Stop:        docker compose down        (your progress stays in the "progress" volume)
+#
+# Settings go in a .env file next to this one (copy .env.example):
+#   SDS_PASSWORD  switches on progress sync and protects the site with a password
+#                 (leave empty: no password, progress stays in each browser)
+#   SDS_USER      user name for the password prompt (default "study")
+#   SDS_PORT      port on the server (default 8080)
+#   SDS_BIND      address to listen on (default 0.0.0.0 = reachable from the network;
+#                 use 127.0.0.1 when nginx on the server proxies to the container)
+
+services:
+  web:
+    build:
+      context: .
+      target: web
+    image: system-design-study:latest
+    container_name: system-design-study
+    restart: unless-stopped
+    ports:
+      - "${SDS_BIND:-0.0.0.0}:${SDS_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      target: api
+    image: system-design-study-api:latest
+    container_name: system-design-study-api
+    restart: unless-stopped
+    environment:
+      SDS_USER: ${SDS_USER:-study}
+      SDS_PASSWORD: ${SDS_PASSWORD:-}
+    volumes:
+      - progress:/data
+    # No ports: only the web container talks to the API.
+
+  # Runs the unit tests in a container, for servers without Node installed.
+  # Not started by "docker compose up"; only by "docker compose run --rm test".
+  test:
+    image: node:lts-alpine
+    profiles: ["test"]
+    working_dir: /app
+    volumes:
+      - ./:/app:ro
+    command: ["node", "--test", "--test-reporter=spec"]
+
+volumes:
+  progress:

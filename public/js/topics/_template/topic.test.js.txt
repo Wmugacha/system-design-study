@@ -1,0 +1,11 @@
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { perSecond } from '../../public/js/topics/__FOLDER__/logic.js';
+
+describe('__TITLE__', () => {
+  test('perSecond divides by the seconds in a day', () => {
+    assert.equal(perSecond(86_400), 1);
+    assert.equal(perSecond(8_640_000), 100);
+  });
+});
