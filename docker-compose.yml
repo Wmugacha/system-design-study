@@ -20,6 +20,9 @@ services:
     restart: unless-stopped
     ports:
       - "${SDS_BIND:-0.0.0.0}:${SDS_PORT:-8080}:80"
+    networks:
+      - default             # to reach the api
+      - portfolio-network   # so Caddy can reach it
     depends_on:
       api:
         condition: service_healthy
