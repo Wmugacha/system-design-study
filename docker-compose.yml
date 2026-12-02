@@ -50,3 +50,7 @@ services:
 
 volumes:
   progress:
+
+networks:
+  portfolio-network:
+    external: true
